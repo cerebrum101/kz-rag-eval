@@ -43,6 +43,9 @@ pytest -q
 - The evaluation dataset has 21 cases and is too small to support a broad claim about multilingual RAG performance.
 - Answer correctness uses transparent accepted-answer matching, which is appropriate for these short factual questions but not a substitute for human review on open-ended questions.
 - Source-page contents can change; benchmark releases should preserve dated snapshots.
+- The 27 October 2026 summary has no run JSON beside it: the per-case file was not kept, so its percentages cannot be
+  re-derived from this repository. Every later run commits both files, and `tests/test_results_artifacts.py` fails when a
+  summary appears without its JSON. See `results/README.md`.
 
 Each run writes a machine-readable JSON file and a Markdown report containing aggregate metrics, retrieved source IDs, and every answer. The reported metrics are answer-key hit rate, retrieval recall@k, correct-citation rate, failures, latency, and token use.
 
