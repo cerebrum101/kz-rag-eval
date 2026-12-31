@@ -19,6 +19,37 @@ def main() -> None:
     """ai-eval-harness — open-source RAG and agent eval harness."""
 
 
+@main.command(name="check-results")
+@click.argument("results_dir", type=click.Path(exists=True, file_okay=False, path_type=Path),
+                default=Path("results"))
+def check_results(results_dir: Path) -> None:
+    """Verify every run summary still matches the JSON beside it."""
+    import json
+
+    from ai_eval_harness.summary import drift
+
+    console = Console()
+    checked, failed = 0, 0
+    for run_json in sorted(results_dir.glob("*.json")):
+        summary_path = run_json.with_suffix(".md")
+        if not summary_path.exists():
+            continue
+        checked += 1
+        payload = json.loads(run_json.read_text(encoding="utf-8"))
+        problems = drift(payload, summary_path.read_text(encoding="utf-8"))
+        if problems:
+            failed += 1
+            console.print(f"[red]{summary_path.name}[/red] departs from {run_json.name}:")
+            for line in problems:
+                console.print(f"  {line}")
+    if not checked:
+        console.print("no summary/JSON pairs to check")
+        return
+    if failed:
+        raise SystemExit(1)
+    console.print(f"{checked} summary/JSON pair(s) match")
+
+
 @main.command()
 @click.argument("config_path", type=click.Path(exists=True, dir_okay=False, path_type=Path))
 @click.option(

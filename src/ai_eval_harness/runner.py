@@ -107,60 +107,9 @@ class EvalResult:
         return path
 
     def to_markdown(self) -> str:
-        lines = [
-            f"# {self.config.name}",
-            "",
-            self.config.description,
-            "",
-            f"Questions: {self.rows}",
-            "",
-            "## Aggregate results",
-            "",
-            "| Model | Answer-key hit | Retrieval recall@k | Correct citation | Failures |",
-            "|---|---:|---:|---:|---:|",
-        ]
-        for model in self.config.models:
-            scores = self.deterministic_scores.get(model.name, {})
-            lines.append(
-                "| {name} | {answer} | {retrieval} | {citation} | {failures} |".format(
-                    name=model.name,
-                    answer=_percent(scores.get("answer_key_hit_rate")),
-                    retrieval=_percent(scores.get("retrieval_recall_at_k")),
-                    citation=_percent(scores.get("correct_citation_rate")),
-                    failures=_percent(scores.get("failure_rate")),
-                )
-            )
-        lines.extend(
-            [
-                "",
-                "## Answer-key hit rate by language",
-                "",
-                "| Model / language | Answer-key hit | Failures |",
-                "|---|---:|---:|",
-            ]
-        )
-        for group_name, scores in self.language_scores.items():
-            lines.append(
-                f"| {group_name} | {_percent(scores.get('answer_key_hit_rate'))} | "
-                f"{_percent(scores.get('failure_rate'))} |"
-            )
-        lines.extend(["", "## Per-question outputs", ""])
-        for output in self.outputs:
-            lines.extend(
-                [
-                    f"### {output.row_id or 'row'} — {output.model_name}",
-                    "",
-                    f"**Question:** {output.question}",
-                    "",
-                    f"**Answer:** {output.answer or '(no answer)'}",
-                    "",
-                    f"**Expected:** {output.ground_truth}",
-                    "",
-                    f"**Retrieved:** {', '.join(output.retrieved_doc_ids) or 'none'}",
-                    "",
-                ]
-            )
-        return "\n".join(lines)
+        from ai_eval_harness.summary import render
+
+        return render(self.to_json())
 
 
 def _percent(value: float | None) -> str:
